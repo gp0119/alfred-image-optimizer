@@ -2,6 +2,8 @@
 
 基于 Node.js + [sharp](https://sharp.pixelplumbing.com/) 的本地图片压缩工具，支持 **PNG / JPG / WebP** 压缩与格式互转，使用 Alfred 6 原生 **Alfred UI Toolkit** 构建。
 
+![Image Optimizer 预览](./assets/screenshot.png)
+
 ## 环境要求
 
 - macOS
