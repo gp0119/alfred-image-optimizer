@@ -165,24 +165,12 @@
 			<integer>2</integer>
 		</dict>
 		<dict>
-			<key>type</key>
-			<string>alfred.workflow.action.script</string>
-			<key>uid</key>
-			<string>A1B2C3D4-5555-4000-8000-000000000005</string>
-			<key>version</key>
-			<integer>2</integer>
 			<key>config</key>
 			<dict>
 				<key>concurrently</key>
 				<false/>
 				<key>escaping</key>
 				<integer>0</integer>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>7</integer>
 				<key>script</key>
 				<string>ObjC.import('AppKit')
 
@@ -205,7 +193,19 @@ function run(argv) {
     variables: { finder_was_active: finder ? '1' : '0' }
   } })
 }</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>7</integer>
 			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>A1B2C3D4-5555-4000-8000-000000000005</string>
+			<key>version</key>
+			<integer>2</integer>
 		</dict>
 	</array>
 	<key>readme</key>
@@ -233,39 +233,39 @@ function run(argv) {
 		<key>A1B2C3D4-1111-4000-8000-000000000001</key>
 		<dict>
 			<key>xpos</key>
-			<real>90.0</real>
+			<real>90</real>
 			<key>ypos</key>
-			<real>80.0</real>
+			<real>80</real>
 		</dict>
 		<key>A1B2C3D4-2222-4000-8000-000000000002</key>
 		<dict>
 			<key>xpos</key>
-			<real>90.0</real>
+			<real>90</real>
 			<key>ypos</key>
-			<real>365.0</real>
+			<real>365</real>
 		</dict>
 		<key>A1B2C3D4-3333-4000-8000-000000000003</key>
 		<dict>
 			<key>xpos</key>
-			<real>90.0</real>
+			<real>90</real>
 			<key>ypos</key>
-			<real>210.0</real>
+			<real>210</real>
 		</dict>
 		<key>A1B2C3D4-4444-4000-8000-000000000004</key>
 		<dict>
 			<key>xpos</key>
-			<real>560.0</real>
+			<real>560</real>
 			<key>ypos</key>
-			<real>210.0</real>
+			<real>210</real>
 		</dict>
 		<key>A1B2C3D4-5555-4000-8000-000000000005</key>
 		<dict>
-			<key>xpos</key>
-			<real>320.0</real>
-			<key>ypos</key>
-			<real>110.0</real>
 			<key>note</key>
 			<string>记录启动前的前台应用</string>
+			<key>xpos</key>
+			<real>320</real>
+			<key>ypos</key>
+			<real>110</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>
@@ -377,6 +377,6 @@ function run(argv) {
 	<key>version</key>
 	<string>1.0.0</string>
 	<key>webaddress</key>
-	<string></string>
+	<string>https://github.com/gp0119/alfred-image-optimizer</string>
 </dict>
 </plist>
