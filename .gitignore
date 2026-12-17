@@ -1,0 +1,5 @@
+node_modules/
+prefs.plist
+.DS_Store
+.idea
+.vscode

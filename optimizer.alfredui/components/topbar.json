@@ -1,0 +1,275 @@
+{
+  "type": "view",
+  "layout": "border",
+  "constraints": { "region": "top" },
+  "spacing": 16,
+  "components": [
+    {
+      "type": "view",
+      "layout": "border",
+      "constraints": { "region": "centre" },
+      "spacing": 6,
+      "components": [
+        {
+          "type": "button",
+          "bordered": false,
+          "tooltip": "选择图片或文件夹",
+          "contenttintcolour": "#047857",
+          "font": { "size": 13, "weight": "medium" },
+          "image": { "type": "symbol", "src": "folder" },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "json",
+                "src": {
+                  "opendialog": {
+                    "canchoosefiles": true,
+                    "canchoosefolders": true,
+                    "multiselect": true,
+                    "filetypes": ["public.png", "public.jpeg", "org.webmproject.webp"],
+                    "folder": "{var:open_dialog_dir}",
+                    "prompt": "选择",
+                    "message": "选择要压缩的 PNG / JPG / WebP 图片或文件夹",
+                    "setvariable": "picked_paths",
+                    "action": {
+                      "type": "script",
+                      "src": "scripts/run.sh",
+                      "args": [
+                        "picked",
+                        "{var:session_id}",
+                        "{var:picked_paths}",
+                        "{value:recursiveCheck.checked}"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "id": "chooseBtn",
+          "constraints": { "region": "left", "position": "centre", "size": {"width": 24, "height": 24} }
+        },
+        {
+          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+          "id": "pathField",
+          "type": "textfield",
+          "placeholder": "输入图片或目录路径，按回车扫描",
+          "font": { "size": 12 },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/run.sh",
+                "args": ["scan", "{var:session_id}", "{value:self.text}", "{value:recursiveCheck.checked}"]
+              }
+            }
+          ],
+          "colour": "#0F172A",
+          "placeholdercolour": "#94A3B8",
+          "bordered": false,
+          "background": null,
+          "focusring": false,
+          "textinsets": { "horizontal": 0, "vertical": 0 }
+        },
+        {
+          "type": "button",
+          "shortcut": "⌘R",
+          "tooltip": "优先读取 Finder 选中项，否则读取当前激活目录 (⌘R)",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/run.sh",
+                "args": ["finder", "{var:session_id}", "", "{value:recursiveCheck.checked}"]
+              }
+            }
+          ],
+          "constraints": { "region": "right", "position": "centre", "size": {"width": 24, "height": 24} },
+          "bordered": false,
+          "font": { "size": 12, "weight": "medium" },
+          "image": { "type": "symbol", "src": "arrow.clockwise" },
+          "contenttintcolour": "#475569",
+          "id": "refreshBtn"
+        }
+      ],
+      "background": "#F5F6F8",
+      "cornerradius": 9,
+      "padding": 4
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "direction": "horizontal",
+      "constraints": { "region": "right", "position": "centre" },
+      "spacing": 14,
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "constraints": { "position": "centre" },
+          "direction": "horizontal",
+          "spacing": 6,
+          "components": [
+            {
+              "constraints": { "position": "centre" },
+              "type": "label",
+              "text": "格式",
+              "colour": "#64748B",
+              "font": { "size": 12, "weight": "medium" }
+            },
+            {
+              "constraints": { "position": "centre" },
+              "id": "formatPicker",
+              "type": "picker",
+              "selected": "keep",
+              "items": [
+                { "text": "原格式", "value": "keep" },
+                { "type": "separator" },
+                { "text": "PNG", "value": "png" },
+                { "text": "JPG", "value": "jpeg" },
+                { "text": "WebP", "value": "webp" }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "constraints": { "position": "centre" },
+          "direction": "horizontal",
+          "spacing": 6,
+          "components": [
+            {
+              "constraints": { "position": "centre" },
+              "type": "label",
+              "text": "画质",
+              "colour": "#64748B",
+              "font": { "size": 12, "weight": "medium" }
+            },
+            {
+              "constraints": { "position": "centre" },
+              "id": "qualityPicker",
+              "type": "picker",
+              "selected": "auto",
+              "items": [
+                { "text": "智能", "value": "auto" },
+                { "type": "separator" },
+                { "text": "极高 (100)", "value": "100" },
+                { "text": "高画质 (90)", "value": "90" },
+                { "text": "均衡 (80)", "value": "80" },
+                { "text": "高压缩 (70)", "value": "70" },
+                { "text": "极限 (60)", "value": "60" }
+              ],
+              "tooltip": "智能画质使用 PNG 100，JPG 和 WebP 82"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "horizontal",
+          "constraints": { "position": "centre" },
+          "spacing": 6,
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#F4F6F9",
+              "cornerradius": 8,
+              "constraints": { "size": {"width": 28, "height": 28} },
+              "components": [
+                {
+                  "type": "button",
+                  "bordered": false,
+                  "tooltip": "高级设置",
+                  "contenttintcolour": "#475569",
+                  "font": { "size": 13, "weight": "medium" },
+                  "image": { "type": "symbol", "src": "gearshape" },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "json",
+                        "src": {
+                          "update": {
+                            "ids": {
+                              "listPanel": { "hidden": true },
+                              "settingsPanel": { "hidden": false },
+                              "gearBtn": { "hidden": true },
+                              "hideSettingsBtn": { "hidden": false },
+                              "maxWidthField": { "focus": true }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "id": "gearBtn"
+                },
+                {
+                  "type": "button",
+                  "bordered": false,
+                  "tooltip": "返回文件列表",
+                  "contenttintcolour": "#047857",
+                  "font": { "size": 13, "weight": "medium" },
+                  "image": { "type": "symbol", "src": "gearshape.fill" },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "json",
+                        "src": {
+                          "update": {
+                            "ids": {
+                              "listPanel": { "hidden": false },
+                              "settingsPanel": { "hidden": true },
+                              "filterField": { "focus": true },
+                              "gearBtn": { "hidden": false },
+                              "hideSettingsBtn": { "hidden": true }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "id": "hideSettingsBtn",
+                  "hidden": true
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#F4F6F9",
+              "cornerradius": 8,
+              "constraints": { "size": {"width": 28, "height": 28} },
+              "components": [
+                {
+                  "type": "button",
+                  "tooltip": "关闭窗口 (⎋)",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": { "type": "function", "src": "mainWindow", "args": "close" }
+                    }
+                  ],
+                  "constraints": { "position": "centre" },
+                  "bordered": false,
+                  "font": { "size": 12, "weight": "medium" },
+                  "image": { "type": "symbol", "src": "xmark" },
+                  "contenttintcolour": "#475569"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "background": "#FFFFFF",
+  "cornerradius": 14,
+  "padding": 10
+}

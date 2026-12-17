@@ -1,0 +1,358 @@
+{
+  "constraints": { "region": "centre" },
+  "type": "view",
+  "layout": "border",
+  "padding": 12,
+  "spacing": 8,
+  "cornerradius": 14,
+  "background": "#FFFFFF",
+  "components": [
+    {
+      "type": "view",
+      "layout": "border",
+      "constraints": { "region": "top" },
+      "spacing": 8,
+      "components": [
+        {
+          "id": "previewTitle",
+          "type": "label",
+          "text": "图片对比预览",
+          "font": { "size": 14, "weight": "semibold" },
+          "linebreak": "truncatemiddle",
+          "colour": "#0F172A",
+          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" }
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "constraints": { "region": "right", "position": "centre", "size": {"width": 26, "height": 26} },
+          "cornerradius": 7,
+          "background": "#F4F6F9",
+          "components": [
+            {
+              "id": "revealBtn",
+              "type": "button",
+              "enabled": false,
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run.sh",
+                    "args": ["open-file", "reveal", "{var:session_id}", "{value:fileList.selected.uid}"]
+                  }
+                }
+              ],
+              "tooltip": "在 Finder 中显示原图",
+              "constraints": { "position": "centre" },
+              "bordered": false,
+              "font": { "size": 12, "weight": "medium" },
+              "image": { "type": "symbol", "src": "folder" },
+              "contenttintcolour": "#475569"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "stack",
+      "constraints": { "region": "centre" },
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "constraints": { "region": "centre" },
+              "background": "#F7F8FA",
+              "cornerradius": 10,
+              "padding": 6,
+              "components": [
+                { "id": "singleImage", "type": "imageview", "resize": "fit", "cornerradius": 6 },
+                {
+                  "type": "label",
+                  "text": "",
+                  "colour": "#64748B",
+                  "font": { "size": 13, "weight": "medium" },
+                  "id": "singleHint",
+                  "constraints": { "position": "centre", "stretch": "horizontal" },
+                  "textalign": "centre"
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "constraints": { "region": "bottom" },
+              "spacing": 8,
+              "components": [
+                {
+                  "type": "label",
+                  "text": "",
+                  "colour": "#64748B",
+                  "font": { "size": 12, "weight": "medium" },
+                  "id": "singleInfo",
+                  "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+                  "linebreak": "truncatetail"
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "constraints": { "region": "right", "position": "centre", "size": {"width": 26, "height": 26} },
+                  "cornerradius": 7,
+                  "background": "#F4F6F9",
+                  "components": [
+                    {
+                      "id": "openSingleBtn",
+                      "type": "button",
+                      "enabled": false,
+                      "tooltip": "在系统预览中打开原图查看细节",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": ["open-file", "orig", "{var:session_id}", "{value:fileList.selected.uid}"]
+                          }
+                        }
+                      ],
+                      "constraints": { "position": "centre" },
+                      "bordered": false,
+                      "font": { "size": 12, "weight": "medium" },
+                      "image": { "type": "symbol", "src": "arrow.up.left.and.arrow.down.right" },
+                      "contenttintcolour": "#64748B"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "id": "singlePreview"
+        },
+        {
+          "type": "view",
+          "layout": "grid",
+          "rows": 1,
+          "cols": 2,
+          "spacing": 10,
+          "components": [
+            {
+              "type": "view",
+              "layout": "border",
+              "padding": 10,
+              "spacing": 7,
+              "cornerradius": 12,
+              "background": "#F7F8FA",
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "constraints": { "region": "top" },
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "原图",
+                      "colour": "#64748B",
+                      "font": { "size": 12, "weight": "semibold" },
+                      "constraints": { "region": "left", "position": "centre" }
+                    },
+                    {
+                      "type": "view",
+                      "layout": "stack",
+                      "constraints": {
+                        "region": "right",
+                        "position": "centre",
+                        "size": { "width": 26, "height": 26 }
+                      },
+                      "cornerradius": 7,
+                      "background": "#FFFFFF",
+                      "components": [
+                        {
+                          "id": "openOrigBtn",
+                          "type": "button",
+                          "enabled": false,
+                          "tooltip": "在系统预览中打开原图查看细节",
+                          "events": [
+                            {
+                              "triggers": "actioned",
+                              "action": {
+                                "type": "script",
+                                "src": "scripts/run.sh",
+                                "args": ["open-file", "orig", "{var:session_id}", "{value:fileList.selected.uid}"]
+                              }
+                            }
+                          ],
+                          "constraints": { "position": "centre" },
+                          "bordered": false,
+                          "font": { "size": 12, "weight": "medium" },
+                          "image": { "type": "symbol", "src": "arrow.up.left.and.arrow.down.right" },
+                          "contenttintcolour": "#64748B"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "origImage",
+                  "type": "imageview",
+                  "resize": "fit",
+                  "cornerradius": 4,
+                  "constraints": { "region": "centre" }
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "constraints": { "region": "bottom" },
+                  "direction": "vertical",
+                  "spacing": 3,
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "—",
+                          "colour": "#0F172A",
+                          "font": { "size": 17, "weight": "bold", "monospaced": true },
+                          "id": "origSize",
+                          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+                          "linebreak": "truncatetail"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "origInfo",
+                      "type": "label",
+                      "text": "",
+                      "font": { "size": 11, "monospaced": true },
+                      "colour": "#64748B",
+                      "linebreak": "truncatetail"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "padding": 10,
+              "spacing": 7,
+              "cornerradius": 12,
+              "background": "#EFFAF5",
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "constraints": { "region": "top" },
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "压缩后",
+                      "colour": "#059669",
+                      "font": { "size": 12, "weight": "semibold" },
+                      "constraints": { "region": "left", "position": "centre" }
+                    },
+                    {
+                      "type": "view",
+                      "layout": "stack",
+                      "constraints": {
+                        "region": "right",
+                        "position": "centre",
+                        "size": { "width": 26, "height": 26 }
+                      },
+                      "cornerradius": 7,
+                      "background": "#FFFFFF",
+                      "components": [
+                        {
+                          "id": "openCompBtn",
+                          "type": "button",
+                          "enabled": false,
+                          "tooltip": "在系统预览中打开压缩后的临时文件检查画质",
+                          "events": [
+                            {
+                              "triggers": "actioned",
+                              "action": {
+                                "type": "script",
+                                "src": "scripts/run.sh",
+                                "args": ["open-file", "comp", "{var:session_id}", "{value:fileList.selected.uid}"]
+                              }
+                            }
+                          ],
+                          "constraints": { "position": "centre" },
+                          "bordered": false,
+                          "font": { "size": 12, "weight": "medium" },
+                          "image": { "type": "symbol", "src": "arrow.up.left.and.arrow.down.right" },
+                          "contenttintcolour": "#059669"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "compImage",
+                  "type": "imageview",
+                  "resize": "fit",
+                  "cornerradius": 4,
+                  "constraints": { "region": "centre" }
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "constraints": { "region": "bottom" },
+                  "direction": "vertical",
+                  "spacing": 3,
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "—",
+                          "colour": "#064E3B",
+                          "font": { "size": 17, "weight": "bold", "monospaced": true },
+                          "id": "compSize",
+                          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+                          "linebreak": "truncatetail"
+                        },
+                        {
+                          "type": "label",
+                          "text": "",
+                          "colour": "#059669",
+                          "font": { "size": 12, "weight": "semibold" },
+                          "id": "compDelta",
+                          "constraints": { "region": "right", "position": "centre", "size": {"width": 76} },
+                          "textalign": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "compInfo",
+                      "type": "label",
+                      "text": "",
+                      "font": { "size": 11, "monospaced": true },
+                      "colour": "#059669",
+                      "linebreak": "truncatetail"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "id": "comparison",
+          "hidden": true
+        }
+      ]
+    }
+  ]
+}

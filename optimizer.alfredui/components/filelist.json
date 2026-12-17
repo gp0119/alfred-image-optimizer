@@ -1,0 +1,173 @@
+{
+  "type": "view",
+  "layout": "border",
+  "padding": 9,
+  "spacing": 6,
+  "cornerradius": 14,
+  "background": "#FFFFFF",
+  "components": [
+    {
+      "constraints": { "region": "top" },
+      "type": "view",
+      "layout": "border",
+      "padding": 7,
+      "spacing": 6,
+      "cornerradius": 9,
+      "background": "#F5F6F8",
+      "components": [
+        {
+          "constraints": { "region": "left", "position": "centre", "size": {"width": 13, "height": 13} },
+          "type": "imageview",
+          "resize": "fit",
+          "opacity": 0.4,
+          "image": { "type": "symbol", "src": "magnifyingglass" }
+        },
+        {
+          "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+          "id": "filterField",
+          "type": "textfield",
+          "placeholder": "筛选文件名 · ⌘F",
+          "font": { "size": 12 },
+          "events": [
+            {
+              "triggers": "changed",
+              "action": { "type": "function", "src": "fileList", "args": "filterdata" }
+            }
+          ],
+          "colour": "#0F172A",
+          "placeholdercolour": "#94A3B8",
+          "bordered": false,
+          "background": null,
+          "focusring": false,
+          "textinsets": { "horizontal": 0, "vertical": 0 },
+          "focus": true,
+          "tooltip": "按文件名筛选，保留已勾选的图片"
+        },
+        {
+          "constraints": { "region": "right", "position": "centre", "size": {"width": 53} },
+          "id": "listHeader",
+          "type": "label",
+          "text": "共 0 张",
+          "font": { "size": 11, "weight": "medium" },
+          "colour": "#64748B",
+          "textalign": "right"
+        }
+      ]
+    },
+    {
+      "constraints": { "region": "centre" },
+      "id": "fileList",
+      "type": "dataview",
+      "placeholder": "没有匹配的图片",
+      "spacing": 2,
+      "behaviour": { "selection": {"wrap": "vertical"} },
+      "events": [
+        {
+          "triggers": "changed",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["select", "{var:session_id}", "{value:self.selected.uid}"]
+          }
+        }
+      ],
+      "cell": {
+        "height": 46,
+        "init": { "fileCell.background": null, "cellName.colour": "#0F172A", "cellSize.colour": "#64748B" },
+        "selected": {
+          "fileCell.background": "#EFFAF5",
+          "cellName.colour": "#065F46",
+          "cellSize.colour": "#064E3B"
+        },
+        "root": {
+          "id": "fileCell",
+          "type": "view",
+          "layout": "border",
+          "padding": 6,
+          "spacing": 8,
+          "cornerradius": 9,
+          "components": [
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "horizontal",
+              "constraints": { "region": "left", "position": "centre" },
+              "spacing": 6,
+              "components": [
+                {
+                  "id": "cellCheck",
+                  "type": "checkbox",
+                  "text": "",
+                  "checked": false,
+                  "tooltip": "勾选或取消选择此图片",
+                  "constraints": { "size": {"width": 18, "height": 20}, "position": "centre" },
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/run.sh",
+                        "args": ["check", "{var:session_id}", "{data:uid}", "{value:self.checked}"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "constraints": { "size": {"width": 32, "height": 32}, "position": "centre" },
+                  "id": "cellThumb",
+                  "type": "imageview",
+                  "resize": "fit",
+                  "cornerradius": 6,
+                  "background": "#F7F8FA",
+                  "image": { "type": "file", "size": {"width": 84} }
+                }
+              ]
+            },
+            {
+              "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal" },
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 2,
+              "components": [
+                {
+                  "id": "cellName",
+                  "type": "label",
+                  "font": { "size": 12, "weight": "medium" },
+                  "linebreak": "truncatemiddle",
+                  "colour": "#0F172A"
+                },
+                {
+                  "id": "cellSize",
+                  "type": "label",
+                  "font": { "size": 11, "weight": "regular" },
+                  "textalign": "left",
+                  "colour": "#475569"
+                }
+              ]
+            },
+            {
+              "id": "cellDiff",
+              "type": "label",
+              "font": { "size": 11, "weight": "semibold", "monospaced": false },
+              "textalign": "right",
+              "colour": "#94A3B8",
+              "constraints": { "region": "right", "position": "centre" }
+            }
+          ]
+        }
+      },
+      "data": {
+        "type": "basic",
+        "filter": {
+          "type": "basic",
+          "args": "match",
+          "match": "{value:filterField.text}",
+          "matchmode": "wordmatchanyorder"
+        },
+        "src": []
+      }
+    }
+  ],
+  "id": "listPanel"
+}

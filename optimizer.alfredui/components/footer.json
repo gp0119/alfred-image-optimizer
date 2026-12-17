@@ -1,0 +1,161 @@
+{
+  "type": "view",
+  "layout": "border",
+  "constraints": { "region": "bottom" },
+  "spacing": 10,
+  "components": [
+    {
+      "id": "statusLabel",
+      "type": "label",
+      "text": "就绪",
+      "font": { "size": 13, "weight": "medium" },
+      "colour": "#475569",
+      "linebreak": "truncatetail",
+      "constraints": { "region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 4} }
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "direction": "horizontal",
+      "constraints": { "region": "right", "position": "centre" },
+      "spacing": 10,
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "horizontal",
+          "constraints": { "position": "centre" },
+          "spacing": 10,
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#FFFFFF",
+              "cornerradius": 8,
+              "constraints": { "size": {"width": 84, "height": 32} },
+              "components": [
+                {
+                  "type": "button",
+                  "text": "重新压缩",
+                  "bordered": false,
+                  "contenttintcolour": "#475569",
+                  "font": { "size": 13, "weight": "medium" },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/run.sh",
+                        "args": [
+                          "compress",
+                          "{var:session_id}",
+                          "{value:formatPicker.selected.value}",
+                          "{value:qualityPicker.selected.value}",
+                          "{value:maxWidthField.text}",
+                          "{value:pngPaletteCheck.checked}",
+                          "{value:stripAlphaCheck.checked}"
+                        ]
+                      }
+                    }
+                  ],
+                  "id": "retryBtn",
+                  "tooltip": "按当前设置重新压缩所选图片（⌘↩）"
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#FFFFFF",
+              "cornerradius": 8,
+              "constraints": { "size": {"width": 84, "height": 32} },
+              "components": [
+                {
+                  "id": "showOverwriteBtn",
+                  "type": "button",
+                  "text": "覆盖原图",
+                  "tooltip": "确认后覆盖原图，转格式的图片会另存到原目录（⌘S）",
+                  "bordered": false,
+                  "contenttintcolour": "#B91C1C",
+                  "font": { "size": 13, "weight": "medium" },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/run.sh",
+                        "args": ["confirm-overwrite", "{var:session_id}"]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "id": "resultActions",
+          "hidden": true
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "id": "primaryBox",
+          "constraints": { "size": {"width": 84, "height": 32} },
+          "background": "#047857",
+          "cornerradius": 8,
+          "components": [
+            {
+              "id": "compressBtn",
+              "type": "button",
+              "text": "开始压缩",
+              "enabled": false,
+              "tooltip": "压缩所选图片，保留原图（⌘↩）",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run.sh",
+                    "args": [
+                      "compress",
+                      "{var:session_id}",
+                      "{value:formatPicker.selected.value}",
+                      "{value:qualityPicker.selected.value}",
+                      "{value:maxWidthField.text}",
+                      "{value:pngPaletteCheck.checked}",
+                      "{value:stripAlphaCheck.checked}"
+                    ]
+                  }
+                }
+              ],
+              "bordered": false,
+              "font": { "size": 13, "weight": "semibold" },
+              "contenttintcolour": "#FFFFFF"
+            },
+            {
+              "id": "exportBtn",
+              "type": "button",
+              "text": "保存副本",
+              "shortcut": "⌘E",
+              "enabled": false,
+              "tooltip": "保存到 compressed 子文件夹，保留原图（⌘E）",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run.sh",
+                    "args": ["apply", "export", "{var:session_id}"]
+                  }
+                }
+              ],
+              "bordered": false,
+              "font": { "size": 13, "weight": "semibold" },
+              "contenttintcolour": "#FFFFFF",
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

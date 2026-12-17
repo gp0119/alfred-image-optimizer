@@ -1,0 +1,150 @@
+{
+  "id": "settingsPanel",
+  "hidden": true,
+  "type": "view",
+  "layout": "border",
+  "spacing": 8,
+  "components": [
+    {
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "constraints": { "region": "top" },
+      "spacing": 18,
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "type": "label",
+              "text": "高级设置",
+              "colour": "#0F172A",
+              "font": { "size": 14, "weight": "semibold" },
+              "constraints": { "region": "left", "position": "centre" }
+            },
+            {
+              "type": "button",
+              "text": "完成",
+              "bordered": false,
+              "contenttintcolour": "#047857",
+              "font": { "size": 12, "weight": "semibold" },
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "json",
+                    "src": {
+                      "update": {
+                        "ids": {
+                          "listPanel": { "hidden": false },
+                          "settingsPanel": { "hidden": true },
+                          "filterField": { "focus": true },
+                          "gearBtn": { "hidden": false },
+                          "hideSettingsBtn": { "hidden": true }
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "constraints": { "region": "right", "position": "centre" }
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "constraints": { "region": "left", "position": "centre" },
+              "type": "label",
+              "text": "最大宽度",
+              "colour": "#475569",
+              "font": { "size": 12, "weight": "medium" }
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "constraints": { "region": "right", "position": "centre", "size": {"width": 108, "height": 28} },
+              "spacing": 4,
+              "components": [
+                {
+                  "constraints": {
+                    "region": "centre",
+                    "position": "centre",
+                    "stretch": "horizontal",
+                    "insets": { "left": 2 }
+                  },
+                  "id": "maxWidthField",
+                  "type": "textfield",
+                  "placeholder": "原尺寸",
+                  "tooltip": "像素值，例如 1080；留空保持原尺寸，仅缩小不放大",
+                  "font": { "size": 12, "monospaced": true },
+                  "colour": "#0F172A",
+                  "placeholdercolour": "#94A3B8",
+                  "bordered": false,
+                  "background": null,
+                  "focusring": false,
+                  "textinsets": { "horizontal": 0, "vertical": 0 }
+                },
+                {
+                  "type": "label",
+                  "text": "px",
+                  "colour": "#94A3B8",
+                  "font": { "size": 11, "weight": "medium" },
+                  "constraints": { "region": "right", "position": "centre" }
+                }
+              ],
+              "padding": 5,
+              "cornerradius": 7,
+              "background": "#F5F6F8"
+            }
+          ]
+        },
+        {
+          "id": "pngPaletteCheck",
+          "type": "checkbox",
+          "text": "PNG 调色板",
+          "checked": true,
+          "tooltip": "启用 sharp PNG 调色板量化（高压缩比，大幅减小 PNG 体积）",
+          "font": { "size": 12 },
+          "contenttintcolour": "#475569"
+        },
+        {
+          "id": "stripAlphaCheck",
+          "type": "checkbox",
+          "text": "移除冗余透明通道",
+          "checked": true,
+          "tooltip": "自动检测并移除全不透明 PNG/WebP 的无效 Alpha 通道",
+          "font": { "size": 12 },
+          "contenttintcolour": "#475569"
+        },
+        {
+          "id": "recursiveCheck",
+          "type": "checkbox",
+          "text": "包含子目录",
+          "checked": false,
+          "tooltip": "扫描目录时是否递归子文件夹",
+          "events": [
+            {
+              "triggers": "changed",
+              "action": {
+                "type": "script",
+                "src": "scripts/run.sh",
+                "args": ["rescan-recursive", "{var:session_id}", "", "{value:self.checked}"]
+              }
+            }
+          ],
+          "font": { "size": 12 },
+          "contenttintcolour": "#475569"
+        }
+      ]
+    }
+  ],
+  "background": "#FFFFFF",
+  "cornerradius": 14,
+  "padding": 16
+}

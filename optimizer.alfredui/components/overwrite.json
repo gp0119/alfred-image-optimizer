@@ -1,0 +1,90 @@
+{
+  "sheet": {
+    "id": "confirmOverwrite",
+    "root": {
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "spacing": 12,
+      "components": [
+        {
+          "type": "label",
+          "text": "覆盖原图？",
+          "colour": "#0F172A",
+          "font": { "size": 15, "weight": "semibold" }
+        },
+        {
+          "type": "label",
+          "text": "压缩后的图片将替换原图，此操作无法撤销。",
+          "colour": "#475569",
+          "font": { "size": 12, "weight": "regular" }
+        },
+        {
+          "type": "label",
+          "text": "筛选后隐藏的已勾选图片也会保存。",
+          "colour": "#64748B",
+          "font": { "size": 12, "weight": "regular" }
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 8,
+          "components": [
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "horizontal",
+              "constraints": { "region": "right", "position": "centre" },
+              "spacing": 18,
+              "components": [
+                {
+                  "type": "button",
+                  "text": "取消",
+                  "bordered": false,
+                  "contenttintcolour": "#475569",
+                  "font": { "size": 12, "weight": "semibold" },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": { "type": "json", "src": {"sheet": {"close": "confirmOverwrite"}} }
+                    }
+                  ]
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "background": "#FEF2F2",
+                  "cornerradius": 8,
+                  "constraints": { "size": {"width": 88, "height": 30} },
+                  "components": [
+                    {
+                      "type": "button",
+                      "text": "确认覆盖",
+                      "bordered": false,
+                      "contenttintcolour": "#B91C1C",
+                      "font": { "size": 12, "weight": "semibold" },
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": ["apply", "overwrite", "{var:session_id}"]
+                          }
+                        }
+                      ],
+                      "id": "overwriteBtn"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "appearance": "light",
+      "background": "#FFFFFF",
+      "padding": 22
+    }
+  }
+}

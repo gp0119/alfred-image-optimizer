@@ -1,0 +1,138 @@
+{
+  "bundleid": "com.local.alfredui.imageoptimizer",
+  "iconpath": "../icon.png",
+  "log": { "level": "info", "internal": true },
+  "variablesconfig": {
+    "launch_args": { "src": "args", "scriptenv": true },
+    "finder_was_active": { "src": "variable", "default": "0", "scriptenv": true },
+    "default_quality": { "src": "variable", "default": "auto", "scriptenv": true },
+    "default_max_width": { "src": "variable", "default": "", "scriptenv": true },
+    "default_png_palette": { "src": "variable", "default": "1", "scriptenv": true },
+    "session_id": { "default": "", "scriptenv": true },
+    "open_dialog_dir": { "default": "~", "scriptenv": true },
+    "picked_paths": { "default": "", "scriptenv": true }
+  },
+  "window": {
+    "id": "mainWindow",
+    "title": "图片压缩",
+    "size": { "width": 860, "height": 520 },
+    "minsize": { "width": 780, "height": 448 },
+    "appearance": "light",
+    "borderless": true,
+    "cornerradius": 18,
+    "movablebybackground": true,
+    "blur": false,
+    "background": "#F5F6F8",
+    "padding": 0,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "padding": 12,
+      "spacing": 10,
+      "shortcuts": [
+        { "shortcut": "⎋", "action": {"type": "function", "src": "mainWindow", "args": "close"} },
+        {
+          "shortcut": "↑",
+          "action": { "type": "function", "src": "fileList", "args": "selectprevious" }
+        },
+        {
+          "shortcut": "↓",
+          "action": { "type": "function", "src": "fileList", "args": "selectnext" }
+        },
+        {
+          "shortcut": "⌘F",
+          "action": {
+            "type": "json",
+            "src": {
+              "update": {
+                "ids": {
+                  "listPanel": { "hidden": false },
+                  "settingsPanel": { "hidden": true },
+                  "filterField": { "focus": true },
+                  "gearBtn": { "hidden": false },
+                  "hideSettingsBtn": { "hidden": true }
+                }
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "⌘S",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["confirm-overwrite", "{var:session_id}"]
+          }
+        },
+        {
+          "shortcut": "⌘↩",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": [
+              "compress",
+              "{var:session_id}",
+              "{value:formatPicker.selected.value}",
+              "{value:qualityPicker.selected.value}",
+              "{value:maxWidthField.text}",
+              "{value:pngPaletteCheck.checked}",
+              "{value:stripAlphaCheck.checked}"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "triggers": "preload",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["init", "new", "{var:launch_args}", "false"]
+          }
+        },
+        {
+          "triggers": "quit",
+          "action": { "type": "script", "src": "scripts/run.sh", "args": ["cleanup", "{var:session_id}"] }
+        }
+      ],
+      "components": [
+        "{file:components/topbar.json}",
+        {
+          "type": "view",
+          "layout": "border",
+          "constraints": { "region": "centre" },
+          "spacing": 1,
+          "components": [
+            {
+              "type": "view",
+              "layout": "border",
+              "constraints": { "region": "centre" },
+              "spacing": 10,
+              "components": [
+                "{file:components/preview.json}",
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "constraints": { "region": "right", "size": {"width": 272} },
+                  "components": ["{file:components/filelist.json}", "{file:components/settings.json}"]
+                }
+              ]
+            },
+            {
+              "id": "progressBar",
+              "type": "progress",
+              "style": "linear",
+              "thickness": 2,
+              "progress": 0,
+              "opacity": 0,
+              "constraints": { "region": "bottom" }
+            }
+          ]
+        },
+        "{file:components/footer.json}"
+      ],
+      "appearance": "light",
+      "background": "#F5F6F8"
+    }
+  }
+}
