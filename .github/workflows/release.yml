@@ -1,0 +1,74 @@
+name: Release Workflow
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (macOS arm64 + x64)
+        run: |
+          set -euo pipefail
+          npm ci --omit=dev --os=darwin --cpu=arm64
+
+          rm -rf tmp-x64
+          mkdir -p tmp-x64
+          cp package.json package-lock.json tmp-x64/
+          (cd tmp-x64 && npm ci --omit=dev --os=darwin --cpu=x64)
+          cp -Rp tmp-x64/node_modules/@img/sharp-darwin-x64 node_modules/@img/
+          cp -Rp tmp-x64/node_modules/@img/sharp-libvips-darwin-x64 node_modules/@img/
+          rm -rf tmp-x64
+
+      - name: Package .alfredworkflow
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+
+          rm -rf build dist
+          mkdir -p build dist
+
+          cp -Rp info.plist icon.png optimizer.alfredui package.json package-lock.json node_modules build/
+          chmod +x build/optimizer.alfredui/scripts/run.sh
+          find build -name ".DS_Store" -delete
+
+          /usr/libexec/PlistBuddy -c "Set :version $VERSION" build/info.plist
+          plutil -lint build/info.plist
+
+          node --check build/optimizer.alfredui/scripts/app.mjs
+          node -e "import('./build/node_modules/sharp/lib/index.js').then(async ({ default: sharp }) => { const meta = await sharp('./build/icon.png').metadata(); console.log('sharp verified:', meta.format, meta.width + 'x' + meta.height); })"
+
+          (cd build && zip -ryq "../dist/alfred-image-optimizer.alfredworkflow" .)
+          ls -lh dist/alfred-image-optimizer.alfredworkflow
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ASSET="dist/alfred-image-optimizer.alfredworkflow"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" \
+              --title "$TAG" \
+              --generate-notes
+          fi
