@@ -7,7 +7,12 @@
     {
       "type": "view",
       "layout": "border",
-      "constraints": { "region": "centre" },
+      "constraints": {
+        "region": "centre",
+        "position": "centre",
+        "stretch": "horizontal",
+        "insets": { "left": 10, "top": 10, "bottom": 10 }
+      },
       "spacing": 6,
       "components": [
         {
@@ -39,7 +44,7 @@
                         "picked",
                         "{var:session_id}",
                         "{var:picked_paths}",
-                        "{value:recursiveCheck.checked}"
+                        "{var:recursive_value}"
                       ]
                     }
                   }
@@ -62,7 +67,7 @@
               "action": {
                 "type": "script",
                 "src": "scripts/run.sh",
-                "args": ["scan", "{var:session_id}", "{value:self.text}", "{value:recursiveCheck.checked}"]
+                "args": ["scan", "{var:session_id}", "{value:self.text}", "{var:recursive_value}"]
               }
             }
           ],
@@ -83,7 +88,7 @@
               "action": {
                 "type": "script",
                 "src": "scripts/run.sh",
-                "args": ["finder", "{var:session_id}", "", "{value:recursiveCheck.checked}"]
+                "args": ["finder", "{var:session_id}", "", "{var:recursive_value}"]
               }
             }
           ],
@@ -103,7 +108,7 @@
       "type": "view",
       "layout": "inline",
       "direction": "horizontal",
-      "constraints": { "region": "right", "position": "centre" },
+      "constraints": { "region": "right", "position": "centre", "insets": { "right": 10 } },
       "spacing": 14,
       "components": [
         {
@@ -121,16 +126,63 @@
               "font": { "size": 12, "weight": "medium" }
             },
             {
-              "constraints": { "position": "centre" },
-              "id": "formatPicker",
-              "type": "picker",
-              "selected": "keep",
-              "items": [
-                { "text": "原格式", "value": "keep" },
-                { "type": "separator" },
-                { "text": "PNG", "value": "png" },
-                { "text": "JPG", "value": "jpeg" },
-                { "text": "WebP", "value": "webp" }
+              "type": "view",
+              "layout": "stack",
+              "constraints": { "position": "centre", "size": { "width": 94, "height": 52 } },
+              "components": [
+                {
+                  "id": "formatAnchor",
+                  "type": "view",
+                  "constraints": { "position": "bottom", "size": { "width": 94, "height": 1 } }
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "background": "#F5F6F8",
+                  "cornerradius": 8,
+                  "constraints": { "position": "centre", "size": { "width": 94, "height": 28 } },
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "padding": 7,
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "id": "formatLabel",
+                          "type": "label",
+                          "text": "原格式",
+                          "colour": "#334155",
+                          "font": { "size": 12, "weight": "medium" },
+                          "constraints": { "region": "centre", "position": "centre" }
+                        },
+                        {
+                          "type": "imageview",
+                          "opacity": 0.55,
+                          "image": { "type": "symbol", "src": "chevron.down" },
+                          "constraints": { "region": "right", "position": "centre", "size": { "width": 10, "height": 10 } }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "formatBtn",
+                      "type": "button",
+                      "bordered": false,
+                      "text": "",
+                      "tooltip": "输出格式",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": ["menu", "format", "{var:format_value}"]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             }
           ]
@@ -150,119 +202,80 @@
               "font": { "size": 12, "weight": "medium" }
             },
             {
-              "constraints": { "position": "centre" },
-              "id": "qualityPicker",
-              "type": "picker",
-              "selected": "auto",
-              "items": [
-                { "text": "智能", "value": "auto" },
-                { "type": "separator" },
-                { "text": "极高 (100)", "value": "100" },
-                { "text": "高画质 (90)", "value": "90" },
-                { "text": "均衡 (80)", "value": "80" },
-                { "text": "高压缩 (70)", "value": "70" },
-                { "text": "极限 (60)", "value": "60" }
-              ],
-              "tooltip": "智能画质使用 PNG 100，JPG 和 WebP 82"
+              "type": "view",
+              "layout": "stack",
+              "constraints": { "position": "centre", "size": { "width": 116, "height": 52 } },
+              "components": [
+                {
+                  "id": "qualityAnchor",
+                  "type": "view",
+                  "constraints": { "position": "bottom", "size": { "width": 116, "height": 1 } }
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "background": "#F5F6F8",
+                  "cornerradius": 8,
+                  "constraints": { "position": "centre", "size": { "width": 116, "height": 28 } },
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "padding": 7,
+                      "spacing": 4,
+                      "components": [
+                        {
+                          "id": "qualityLabel",
+                          "type": "label",
+                          "text": "智能",
+                          "colour": "#334155",
+                          "font": { "size": 12, "weight": "medium" },
+                          "constraints": { "region": "centre", "position": "centre" }
+                        },
+                        {
+                          "type": "imageview",
+                          "opacity": 0.55,
+                          "image": { "type": "symbol", "src": "chevron.down" },
+                          "constraints": { "region": "right", "position": "centre", "size": { "width": 10, "height": 10 } }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "qualityBtn",
+                      "type": "button",
+                      "bordered": false,
+                      "text": "",
+                      "tooltip": "智能画质使用 PNG 100，JPG 和 WebP 82",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run.sh",
+                            "args": ["menu", "quality", "{var:quality_value}"]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
-          "type": "view",
-          "layout": "inline",
-          "direction": "horizontal",
-          "constraints": { "position": "centre" },
-          "spacing": 6,
-          "components": [
+          "id": "toolbarWebview",
+          "type": "webkitview",
+          "src": "components/toolbar.html",
+          "constraints": { "position": "centre", "size": { "width": 96, "height": 28 } },
+          "events": [
             {
-              "type": "view",
-              "layout": "stack",
-              "background": "#F4F6F9",
-              "cornerradius": 8,
-              "constraints": { "size": {"width": 28, "height": 28} },
-              "components": [
-                {
-                  "type": "button",
-                  "bordered": false,
-                  "tooltip": "高级设置",
-                  "contenttintcolour": "#475569",
-                  "font": { "size": 13, "weight": "medium" },
-                  "image": { "type": "symbol", "src": "gearshape" },
-                  "events": [
-                    {
-                      "triggers": "actioned",
-                      "action": {
-                        "type": "json",
-                        "src": {
-                          "update": {
-                            "ids": {
-                              "listPanel": { "hidden": true },
-                              "settingsPanel": { "hidden": false },
-                              "gearBtn": { "hidden": true },
-                              "hideSettingsBtn": { "hidden": false },
-                              "maxWidthField": { "focus": true }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "id": "gearBtn"
-                },
-                {
-                  "type": "button",
-                  "bordered": false,
-                  "tooltip": "返回文件列表",
-                  "contenttintcolour": "#047857",
-                  "font": { "size": 13, "weight": "medium" },
-                  "image": { "type": "symbol", "src": "gearshape.fill" },
-                  "events": [
-                    {
-                      "triggers": "actioned",
-                      "action": {
-                        "type": "json",
-                        "src": {
-                          "update": {
-                            "ids": {
-                              "listPanel": { "hidden": false },
-                              "settingsPanel": { "hidden": true },
-                              "filterField": { "focus": true },
-                              "gearBtn": { "hidden": false },
-                              "hideSettingsBtn": { "hidden": true }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "id": "hideSettingsBtn",
-                  "hidden": true
-                }
-              ]
-            },
-            {
-              "type": "view",
-              "layout": "stack",
-              "background": "#F4F6F9",
-              "cornerradius": 8,
-              "constraints": { "size": {"width": 28, "height": 28} },
-              "components": [
-                {
-                  "type": "button",
-                  "tooltip": "关闭窗口 (⎋)",
-                  "events": [
-                    {
-                      "triggers": "actioned",
-                      "action": { "type": "function", "src": "mainWindow", "args": "close" }
-                    }
-                  ],
-                  "constraints": { "position": "centre" },
-                  "bordered": false,
-                  "font": { "size": 12, "weight": "medium" },
-                  "image": { "type": "symbol", "src": "xmark" },
-                  "contenttintcolour": "#475569"
-                }
-              ]
+              "triggers": "changed",
+              "action": {
+                "type": "script",
+                "src": "scripts/run.sh",
+                "args": ["toolbar", "{value:self.src}", "{var:session_id}"]
+              }
             }
           ]
         }
@@ -271,5 +284,5 @@
   ],
   "background": "#FFFFFF",
   "cornerradius": 14,
-  "padding": 10
+  "padding": 0
 }

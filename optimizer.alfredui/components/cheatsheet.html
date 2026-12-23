@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    font: 12px/1.4 -apple-system;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 2px 0;
+  }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .header-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #059669;
+    flex: none;
+  }
+  h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-title {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px solid #eef2f6;
+    flex: 1;
+  }
+  .row:first-child {
+    border-top: 0;
+    padding-top: 2px;
+  }
+  .row:last-child {
+    padding-bottom: 2px;
+  }
+  .desc {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #1e293b;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .note {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .keys {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+  }
+  .key-sep {
+    font-size: 10.5px;
+    color: #94a3b8;
+    padding: 0 2px;
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 5px;
+    border: 1px solid #e2e8f0;
+    border-bottom-color: #cbd5e1;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+    color: #334155;
+    font: 600 10.5px/1 -apple-system;
+  }
+  kbd.sym {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .tips {
+    background: #f0fdf4;
+    border: 1px solid #d1fae5;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tips .card-title {
+    color: #059669;
+    margin-bottom: 0;
+  }
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .tip-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tip-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #047857;
+  }
+  .tip-text {
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: #065f46;
+  }
+  code {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #ffffff;
+    border: 1px solid #d1fae5;
+    color: #047857;
+    font: 500 10px/1.25 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <span class="header-dot" aria-hidden="true"></span>
+      <h1>快捷键与用法</h1>
+    </div>
+    <span class="subtitle">快速掌握压缩、导出与文件导航</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2 class="card-title">压缩与保存</h2>
+      <div class="list">
+        <div class="row">
+          <div class="desc">
+            <span class="label">开始 / 重新压缩</span>
+            <span class="note">输出到临时目录，不影响原图</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd class="sym">↩</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">保存副本</span>
+            <span class="note">导出到 compressed/ 子目录</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>E</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">覆盖原图 / 存到原目录</span>
+            <span class="note">转格式时另存为新文件（需确认）</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>S</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">打开高级设置</span>
+            <span class="note">最大宽度、调色板、子目录等</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>,</kbd></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">导航与控制</h2>
+      <div class="list">
+        <div class="row">
+          <div class="desc">
+            <span class="label">读取 Finder 当前项</span>
+            <span class="note">优先读取选中图片或文件夹</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>R</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">筛选文件名</span>
+            <span class="note">保留已勾选的隐藏项</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>F</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">切换预览图片</span>
+            <span class="note">支持列表首尾循环</span>
+          </div>
+          <span class="keys"><kbd class="sym">↑</kbd><kbd class="sym">↓</kbd></span>
+        </div>
+        <div class="row">
+          <div class="desc">
+            <span class="label">快捷键说明 / 关闭窗口</span>
+            <span class="note">Esc 关闭当前弹窗或主窗口</span>
+          </div>
+          <span class="keys"><kbd class="sym">⌘</kbd><kbd>?</kbd><span class="key-sep">/</span><kbd class="sym">⎋</kbd></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="tips">
+    <h2 class="card-title">使用提示</h2>
+    <div class="tip-grid">
+      <div class="tip-item">
+        <span class="tip-tag">安全预览</span>
+        <span class="tip-text">压缩后先生成临时文件，确认体积和画质再保存。</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-tag">勾选与筛选</span>
+        <span class="tip-text">点击文件名只切换预览，筛选不会清除已勾选项。</span>
+      </div>
+      <div class="tip-item">
+        <span class="tip-tag">智能画质</span>
+        <span class="tip-text">PNG 使用 <code>100</code>，JPG 与 WebP 使用 <code>82</code>。</span>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

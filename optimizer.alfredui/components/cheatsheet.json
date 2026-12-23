@@ -1,0 +1,68 @@
+{
+  "sheet": {
+    "id": "cheatsheet",
+    "closeonescape": false,
+    "root": {
+      "type": "view",
+      "appearance": "light",
+      "background": "#FFFFFF",
+      "layout": "border",
+      "padding": 14,
+      "spacing": 10,
+      "components": [
+        {
+          "type": "webkitview",
+          "src": "components/cheatsheet.html",
+          "constraints": {
+            "region": "centre",
+            "size": { "width": 540, "height": 352 }
+          }
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "constraints": { "region": "bottom" },
+          "components": [
+            {
+              "type": "label",
+              "text": "按 ⎋ 或点击关闭退出此说明页",
+              "colour": "#94A3B8",
+              "font": { "size": 11 },
+              "constraints": { "region": "left", "position": "centre", "insets": { "left": 2 } }
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#F5F6F8",
+              "cornerradius": 7,
+              "constraints": { "region": "right", "position": "centre", "size": { "width": 64, "height": 26 } },
+              "components": [
+                {
+                  "id": "closeCheatsheet",
+                  "type": "button",
+                  "text": "关闭",
+                  "bordered": false,
+                  "contenttintcolour": "#475569",
+                  "font": { "size": 12, "weight": "medium" },
+                  "constraints": { "size": { "width": 64, "height": 26 } },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": { "type": "json", "src": { "sheet": { "close": "cheatsheet" } } }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "⎋",
+          "action": { "type": "json", "src": { "sheet": { "close": "cheatsheet" } } }
+        }
+      ]
+    }
+  }
+}

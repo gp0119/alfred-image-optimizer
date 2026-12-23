@@ -4,7 +4,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,6 +11,165 @@ const __dirname = path.dirname(__filename);
 const SUPPORTED_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.DS_Store', 'compressed']);
 const MAX_FILES = 500;
+
+const MENU_ITEMS = {
+  format: [
+    { text: '原格式', value: 'keep' },
+    { type: 'separator' },
+    { text: 'PNG', value: 'png' },
+    { text: 'JPG', value: 'jpeg' },
+    { text: 'WebP', value: 'webp' },
+  ],
+  quality: [
+    { text: '智能', value: 'auto' },
+    { type: 'separator' },
+    { text: '极高 (100)', value: '100' },
+    { text: '高画质 (90)', value: '90' },
+    { text: '均衡 (80)', value: '80' },
+    { text: '高压缩 (70)', value: '70' },
+    { text: '极限 (60)', value: '60' },
+  ],
+};
+
+function handleMenu(key, selected) {
+  if (!Object.hasOwn(MENU_ITEMS, key)) return out({});
+  const menu = MENU_ITEMS[key].map((item) => {
+    if (item.type === 'separator') return { type: 'separator' };
+    return {
+      type: 'text',
+      text: item.text,
+      state: item.value === selected ? 'on' : 'off',
+      action: {
+        type: 'json',
+        src: {
+          variables: { [`${key}_value`]: item.value },
+          update: { ids: { [`${key}Label`]: { text: item.text } } },
+        },
+      },
+    };
+  });
+  out({ popupmenu: { src: `${key}Anchor`, menu } });
+}
+
+function readComponent(name) {
+  return fs.readFileSync(path.join(__dirname, '../components', name), 'utf8');
+}
+
+function sanitizeMaxWidth(raw) {
+  const digits = String(raw ?? '').replace(/[^\d]/g, '').slice(0, 5);
+  return digits === '0' ? '' : digits;
+}
+
+function defaultSettings() {
+  return {
+    maxWidth: sanitizeMaxWidth(process.env.default_max_width || ''),
+    pngPalette: toBool(process.env.default_png_palette, true),
+    stripAlpha: true,
+    recursive: false,
+  };
+}
+
+function getSettings(state) {
+  const base = state?.settings || {};
+  return {
+    maxWidth: sanitizeMaxWidth(base.maxWidth ?? ''),
+    pngPalette: toBool(base.pngPalette, true),
+    stripAlpha: toBool(base.stripAlpha, true),
+    recursive: toBool(state?.recursive ?? base.recursive, false),
+  };
+}
+
+function settingsVars(settings) {
+  return {
+    max_width_value: settings.maxWidth || '',
+    png_palette_value: settings.pngPalette ? '1' : '0',
+    strip_alpha_value: settings.stripAlpha ? '1' : '0',
+    recursive_value: settings.recursive ? '1' : '0',
+  };
+}
+
+function settingsHtml(state) {
+  const data = getSettings(state);
+  return readComponent('settings.html').replace(
+    /\/\*__DATA__\*\/\{[\s\S]*?\};/,
+    () => `${JSON.stringify(data)};`,
+  );
+}
+
+function settingsSheet(sessionId) {
+  const state = readState(sessionId);
+  const { sheet } = JSON.parse(readComponent('settings.json'));
+  sheet.root.components[0].text = settingsHtml(state);
+  return { sheet };
+}
+
+function overwriteHtml(data) {
+  return readComponent('overwrite.html').replace(
+    /\/\*__DATA__\*\/\{[\s\S]*?\};/,
+    () => `${JSON.stringify(data)};`,
+  );
+}
+
+function parseSettingsHash(rawUrl) {
+  const match = String(rawUrl || '').match(/#s=([^&]+)/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(match[1]));
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      maxWidth: sanitizeMaxWidth(parsed.maxWidth),
+      pngPalette: toBool(parsed.pngPalette, true),
+      stripAlpha: toBool(parsed.stripAlpha, true),
+      recursive: toBool(parsed.recursive, false),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function formatListHeader(items) {
+  if (!items.length) return '共 0 张';
+  const checked = items.filter((item) => item.checked).length;
+  return checked > 0 ? `已选 ${checked} / ${items.length}` : `共 ${items.length} 张`;
+}
+
+function handleToolbar([url, sessionId]) {
+  const action = String(url || '').match(/#([a-z]+)-[0-9]+$/)?.[1];
+  switch (action) {
+    case 'help':
+      return out(JSON.parse(readComponent('cheatsheet.json')));
+    case 'settings':
+      return out(settingsSheet(sessionId));
+    case 'close':
+      return out({ functions: { ids: { mainWindow: 'close' } } });
+    default:
+      return out({});
+  }
+}
+
+async function handleSaveSettings([sessionId, rawUrl]) {
+  const state = readState(sessionId);
+  if (!state) return out({ sheet: { close: 'settingsSheet' } });
+  const parsed = parseSettingsHash(rawUrl);
+  if (!parsed) return out({ sheet: { close: 'settingsSheet' } });
+
+  const prevRecursive = Boolean(state.recursive);
+  state.settings = parsed;
+  state.recursive = parsed.recursive;
+  writeState(sessionId, state);
+
+  const shouldRescan = prevRecursive !== parsed.recursive && !state.running && state.sourcePaths?.length > 0;
+  if (shouldRescan) {
+    return handleInitOrReload('rescan-recursive', [sessionId, '', String(parsed.recursive)], {
+      sheet: { close: 'settingsSheet' },
+    });
+  }
+
+  return out({
+    sheet: { close: 'settingsSheet' },
+    variables: settingsVars(parsed),
+  });
+}
 
 function out(obj) {
   process.stdout.write(JSON.stringify(obj));
@@ -202,6 +360,8 @@ async function collectImages(inputPaths, recursive, selectedPaths = []) {
 
   // Gather metadata with bounded concurrency
   const items = [];
+  if (!files.length) return items;
+  const { default: sharp } = await import('sharp');
   let cursor = 0;
   const workers = Math.min(8, Math.max(1, files.length));
 
@@ -402,6 +562,7 @@ function buildSelectionUpdate(state) {
   const canApply = results.length > 0;
   const saveAsNew = canApply && !results.some(replacesOriginal);
   return {
+    listHeader: { text: formatListHeader(state.items) },
     statusLabel: { text: summary, tooltip: summary },
     resultActions: { hidden: !canApply },
     primaryBox: { background: canCompress ? '#047857' : '#94A3B8' },
@@ -433,8 +594,8 @@ function buildFullUiUpdate(state, extraIds = {}) {
     },
     chooseBtn: { enabled: !state.running },
     refreshBtn: { enabled: !state.running },
-    recursiveCheck: { enabled: !state.running },
-    listHeader: { text: `共 ${items.length} 张` },
+    formatBtn: { enabled: !state.running },
+    qualityBtn: { enabled: !state.running },
     fileList: {
       placeholder: items.length ? '没有匹配的图片' : '暂无图片',
       data: {
@@ -534,7 +695,7 @@ async function resolveSources(mode, rawPathsArg) {
   };
 }
 
-async function handleInitOrReload(mode, args) {
+async function handleInitOrReload(mode, args, extraResponse = {}) {
   const existingSessionId = args[0] && args[0] !== 'new' ? args[0] : '';
   const sessionId = existingSessionId || crypto.randomBytes(6).toString('hex');
   const rawPathsArg = args[1] || '';
@@ -553,13 +714,21 @@ async function handleInitOrReload(mode, args) {
     resolved = await resolveSources(mode, rawPathsArg);
   }
 
-  const items = await collectImages(resolved.sourcePaths, recursive, resolved.selectedPaths);
+  const settings = mode === 'init'
+    ? defaultSettings()
+    : {
+      ...getSettings(prev),
+      recursive: mode === 'rescan-recursive' ? recursive : getSettings(prev).recursive,
+    };
+
+  const items = await collectImages(resolved.sourcePaths, settings.recursive, resolved.selectedPaths);
   const state = {
     sessionId,
     sourcePaths: resolved.sourcePaths,
     displayPath: resolved.displayPath,
     sourceLabel: resolved.sourceLabel,
-    recursive,
+    recursive: settings.recursive,
+    settings,
     items,
     selectedUid: items[0]?.uid || '',
     running: false,
@@ -571,21 +740,21 @@ async function handleInitOrReload(mode, args) {
   writeState(sessionId, state);
 
   const initControls = {};
+  const defaults = { ...settingsVars(settings) };
   if (mode === 'init') {
     const defQ = String(process.env.default_quality || 'auto').trim();
-    if (['auto', '100', '90', '80', '70', '60'].includes(defQ)) {
-      initControls.qualityPicker = { selected: defQ };
+    const qItem = MENU_ITEMS.quality.find((item) => item.value === defQ);
+    if (qItem) {
+      defaults.quality_value = defQ;
+      initControls.qualityLabel = { text: qItem.text };
     }
-    const defW = String(process.env.default_max_width || '').trim();
-    if (defW) {
-      initControls.maxWidthField = { text: defW };
-    }
-    initControls.pngPaletteCheck = { checked: toBool(process.env.default_png_palette, true) };
   }
 
   out({
+    ...extraResponse,
     variables: {
       session_id: sessionId,
+      ...defaults,
       open_dialog_dir: resolved.sourcePaths[0]
         ? (fs.existsSync(resolved.sourcePaths[0]) && fs.statSync(resolved.sourcePaths[0]).isDirectory()
           ? resolved.sourcePaths[0]
@@ -637,7 +806,7 @@ function handleCheck([sessionId, uid, checked]) {
 }
 
 async function handleCompress(args) {
-  const [sessionId, formatVal, qualityVal, maxWidthRaw, pngPaletteRaw, stripAlphaRaw] = args;
+  const [sessionId, formatVal, qualityVal] = args;
   const state = readState(sessionId);
   if (!state || !state.items || state.items.length === 0) {
     return out({
@@ -651,12 +820,13 @@ async function handleCompress(args) {
   const checked = state.items.filter((item) => item.checked);
   if (!checked.length) return out({ update: { ids: buildSelectionUpdate(state) } });
 
+  const settings = getSettings(state);
   const format = ['keep', 'png', 'jpeg', 'webp'].includes(formatVal) ? formatVal : 'keep';
   const qualityMode = ['auto', '100', '90', '80', '70', '60'].includes(qualityVal) ? qualityVal : 'auto';
-  const parsedW = parseInt(String(maxWidthRaw || '').trim(), 10);
+  const parsedW = parseInt(settings.maxWidth, 10);
   const maxWidth = Number.isFinite(parsedW) && parsedW > 0 ? parsedW : 0;
-  const pngPalette = toBool(pngPaletteRaw, true);
-  const stripAlpha = toBool(stripAlphaRaw, true);
+  const pngPalette = settings.pngPalette;
+  const stripAlpha = settings.stripAlpha;
 
   state.passId = (state.passId || 0) + 1;
   state.running = true;
@@ -731,19 +901,42 @@ function confirmOverwrite(sessionId) {
   if (!state || state.running) return out({});
   const done = checkedResults(state.items.filter((i) => i.checked));
   if (!done.length) return out({});
-  const file = path.join(__dirname, '../components/overwrite.json');
-  const { sheet } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const count = done.filter(replacesOriginal).length;
-  const converted = done.length - count;
-  const [title, detail, , actions] = sheet.root.components;
-  title.text = count ? `覆盖 ${count} 张原图？` : `将 ${converted} 张图片存到原目录？`;
-  if (count && converted) {
-    detail.text = `覆盖无法撤销。另有 ${converted} 张已转换格式，将另存到原目录。`;
-  } else if (!count) {
-    detail.text = '新格式图片将与原图保存在一起，原图不变。';
-    const confirmBox = actions.components[0].components[1];
-    confirmBox.background = '#047857';
-    Object.assign(confirmBox.components[0], { text: '确认保存', contenttintcolour: '#FFFFFF' });
+  const { sheet } = JSON.parse(readComponent('overwrite.json'));
+  const overwriteCount = done.filter(replacesOriginal).length;
+  const convertedCount = done.length - overwriteCount;
+  const totalOrig = done.reduce((s, i) => s + i.origSize, 0);
+  const totalComp = done.reduce((s, i) => s + i.compSize, 0);
+  const pct = formatPct(totalOrig, totalComp);
+  const mode = overwriteCount === 0 ? 'save' : convertedCount > 0 ? 'mixed' : 'overwrite';
+  const title = overwriteCount
+    ? `覆盖 ${overwriteCount} 张原图？`
+    : `将 ${convertedCount} 张新格式存到原目录？`;
+  const detail = mode === 'mixed'
+    ? `覆盖无法撤销；另有 ${convertedCount} 张转格式后另存到原目录。`
+    : mode === 'save'
+      ? '新格式文件将与原图保存在一起，原图保持不变。'
+      : '压缩结果将直接替换原图，此操作无法撤销。';
+  const diffBytes = formatBytes(Math.abs(totalComp - totalOrig));
+  const sizeSummary = totalComp === totalOrig
+    ? '总体积不变'
+    : `${totalComp < totalOrig ? '节省' : '增加'} ${diffBytes}`;
+  const deltaKind = pct.delta < 0 ? 'good' : pct.delta > 0 ? 'warn' : 'neutral';
+
+  sheet.root.components[0].text = overwriteHtml({
+    mode,
+    title,
+    detail,
+    overwriteCount,
+    convertedCount,
+    deltaText: pct.text,
+    deltaKind,
+    sizeSummary,
+  });
+
+  if (mode === 'save') {
+    const confirmBox = sheet.root.components[1].components[1].components[1];
+    confirmBox.background = '#059669';
+    confirmBox.components[0].text = '确认保存';
   }
   out({ sheet });
 }
@@ -895,6 +1088,14 @@ function handleCleanup(args) {
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   switch (cmd) {
+    case 'menu':
+      return handleMenu(...args);
+    case 'toolbar':
+      return handleToolbar(args);
+    case 'settings':
+      return out(settingsSheet(args[0]));
+    case 'save-settings':
+      return handleSaveSettings(args);
     case 'init':
       return handleInitOrReload('init', args);
     case 'finder':

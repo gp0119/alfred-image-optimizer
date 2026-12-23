@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    font: 12px/1.4 -apple-system;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 2px 2px;
+  }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+  .icon-badge.save {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #a7f3d0;
+  }
+  .icon-badge svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .copy {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 1px;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .detail {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stats.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat {
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .stat-value {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stat-value.good { color: #047857; }
+  .stat-value.warn { color: #b45309; }
+  .stat-value.danger { color: #dc2626; }
+  .stat-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .footnote {
+    font-size: 11px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .footnote-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    flex: none;
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="icon-badge" id="iconBadge" aria-hidden="true"></div>
+    <div class="copy">
+      <h1 id="title"></h1>
+      <p class="detail" id="detail"></p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="footnote">
+    <span class="footnote-dot" aria-hidden="true"></span>
+    <span>筛选后隐藏的已勾选图片也会一并处理</span>
+  </div>
+<script>
+const data = /*__DATA__*/{
+  mode: 'overwrite',
+  title: '覆盖原图？',
+  detail: '压缩后的图片将替换原图，此操作无法撤销。',
+  overwriteCount: 0,
+  convertedCount: 0,
+  deltaText: '0%',
+  deltaKind: 'neutral',
+  sizeSummary: '体积不变',
+};
+
+const iconBadge = document.getElementById('iconBadge');
+const isSave = data.mode === 'save';
+iconBadge.classList.toggle('save', isSave);
+iconBadge.innerHTML = isSave
+  ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
+  : '<svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>';
+
+document.getElementById('title').textContent = data.title;
+document.getElementById('detail').textContent = data.detail;
+
+const stats = document.getElementById('stats');
+const cards = [];
+if (data.overwriteCount > 0) {
+  cards.push({
+    label: '覆盖原图',
+    value: data.overwriteCount + ' 张',
+    cls: 'danger',
+    sub: '直接替换原文件',
+  });
+}
+if (data.convertedCount > 0) {
+  cards.push({
+    label: '另存新格式',
+    value: data.convertedCount + ' 张',
+    cls: 'good',
+    sub: '原图保持不变',
+  });
+}
+cards.push({
+  label: '体积变化',
+  value: data.deltaText,
+  cls: data.deltaKind === 'good' ? 'good' : data.deltaKind === 'warn' ? 'warn' : '',
+  sub: data.sizeSummary,
+});
+
+stats.classList.toggle('cols-2', cards.length === 2);
+for (const c of cards) {
+  const box = document.createElement('div');
+  box.className = 'stat';
+  box.innerHTML =
+    '<span class="stat-label"></span>' +
+    '<span class="stat-value"></span>' +
+    '<span class="stat-sub"></span>';
+  box.children[0].textContent = c.label;
+  box.children[1].textContent = c.value;
+  if (c.cls) box.children[1].classList.add(c.cls);
+  box.children[2].textContent = c.sub;
+  stats.append(box);
+}
+</script>
+</body>
+</html>

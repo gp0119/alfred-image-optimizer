@@ -49,15 +49,13 @@
                         "args": [
                           "compress",
                           "{var:session_id}",
-                          "{value:formatPicker.selected.value}",
-                          "{value:qualityPicker.selected.value}",
-                          "{value:maxWidthField.text}",
-                          "{value:pngPaletteCheck.checked}",
-                          "{value:stripAlphaCheck.checked}"
+                          "{var:format_value}",
+                          "{var:quality_value}"
                         ]
                       }
                     }
                   ],
+                  "constraints": { "size": { "width": 84, "height": 32 } },
                   "id": "retryBtn",
                   "tooltip": "按当前设置重新压缩所选图片（⌘↩）"
                 }
@@ -71,6 +69,7 @@
               "constraints": { "size": {"width": 84, "height": 32} },
               "components": [
                 {
+                  "constraints": { "size": { "width": 84, "height": 32 } },
                   "id": "showOverwriteBtn",
                   "type": "button",
                   "text": "覆盖原图",
@@ -104,6 +103,7 @@
           "cornerradius": 8,
           "components": [
             {
+              "constraints": { "size": { "width": 84, "height": 32 } },
               "id": "compressBtn",
               "type": "button",
               "text": "开始压缩",
@@ -118,11 +118,8 @@
                     "args": [
                       "compress",
                       "{var:session_id}",
-                      "{value:formatPicker.selected.value}",
-                      "{value:qualityPicker.selected.value}",
-                      "{value:maxWidthField.text}",
-                      "{value:pngPaletteCheck.checked}",
-                      "{value:stripAlphaCheck.checked}"
+                      "{var:format_value}",
+                      "{var:quality_value}"
                     ]
                   }
                 }
@@ -132,6 +129,7 @@
               "contenttintcolour": "#FFFFFF"
             },
             {
+              "constraints": { "size": { "width": 84, "height": 32 } },
               "id": "exportBtn",
               "type": "button",
               "text": "保存副本",

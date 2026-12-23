@@ -44,7 +44,7 @@
           "tooltip": "按文件名筛选，保留已勾选的图片"
         },
         {
-          "constraints": { "region": "right", "position": "centre", "size": {"width": 53} },
+          "constraints": { "region": "right", "position": "centre", "size": {"width": 84} },
           "id": "listHeader",
           "type": "label",
           "text": "共 0 张",

@@ -42,5 +42,7 @@ ln -s "$(pwd)" "$HOME/Library/Application Support/Alfred/Alfred.alfredpreference
 - `⌘S`：覆盖原图，转换格式时另存到原目录（需确认）
 - `⌘R`：重新读取 Finder 选中项 / 当前目录
 - `⌘F`：筛选图片文件名
+- `⌘,`：打开高级设置
+- `⌘?`：打开快捷键与用法说明
 - `↑` / `↓`：切换预览图片
 - `⎋`：关闭窗口并自动清理临时文件

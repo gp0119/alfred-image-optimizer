@@ -3,6 +3,12 @@
   "iconpath": "../icon.png",
   "log": { "level": "info", "internal": true },
   "variablesconfig": {
+    "format_value": { "default": "keep" },
+    "quality_value": { "default": "auto" },
+    "max_width_value": { "default": "" },
+    "png_palette_value": { "default": "1" },
+    "strip_alpha_value": { "default": "1" },
+    "recursive_value": { "default": "0" },
     "launch_args": { "src": "args", "scriptenv": true },
     "finder_was_active": { "src": "variable", "default": "0", "scriptenv": true },
     "default_quality": { "src": "variable", "default": "auto", "scriptenv": true },
@@ -40,17 +46,25 @@
           "action": { "type": "function", "src": "fileList", "args": "selectnext" }
         },
         {
+          "shortcut": "⌘?",
+          "action": { "type": "json", "src": "components/cheatsheet.json" }
+        },
+        {
+          "shortcut": "⌘,",
+          "action": {
+            "type": "script",
+            "src": "scripts/run.sh",
+            "args": ["settings", "{var:session_id}"]
+          }
+        },
+        {
           "shortcut": "⌘F",
           "action": {
             "type": "json",
             "src": {
               "update": {
                 "ids": {
-                  "listPanel": { "hidden": false },
-                  "settingsPanel": { "hidden": true },
-                  "filterField": { "focus": true },
-                  "gearBtn": { "hidden": false },
-                  "hideSettingsBtn": { "hidden": true }
+                  "filterField": { "focus": true }
                 }
               }
             }
@@ -72,11 +86,8 @@
             "args": [
               "compress",
               "{var:session_id}",
-              "{value:formatPicker.selected.value}",
-              "{value:qualityPicker.selected.value}",
-              "{value:maxWidthField.text}",
-              "{value:pngPaletteCheck.checked}",
-              "{value:stripAlphaCheck.checked}"
+              "{var:format_value}",
+              "{var:quality_value}"
             ]
           }
         }
@@ -114,7 +125,7 @@
                   "type": "view",
                   "layout": "stack",
                   "constraints": { "region": "right", "size": {"width": 272} },
-                  "components": ["{file:components/filelist.json}", "{file:components/settings.json}"]
+                  "components": ["{file:components/filelist.json}"]
                 }
               ]
             },

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    font: 12px/1.4 -apple-system;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 2px 0;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .header-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #059669;
+    flex: none;
+  }
+  h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .reset-btn {
+    border: 0;
+    border-radius: 7px;
+    background: #f5f6f8;
+    color: #475569;
+    font: 500 11px/1 -apple-system;
+    padding: 6px 9px;
+    cursor: pointer;
+    transition: background-color 100ms, color 100ms;
+  }
+  .reset-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .reset-btn:active {
+    filter: brightness(0.95);
+  }
+
+  .card {
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #64748b;
+  }
+
+  .size-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #1e293b;
+  }
+  .field-sub {
+    font-size: 10.5px;
+    color: #94a3b8;
+    margin-top: 1px;
+  }
+  .size-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .input-box {
+    display: flex;
+    align-items: center;
+    width: 96px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    transition: border-color 100ms, box-shadow 100ms;
+  }
+  .input-box:focus-within {
+    border-color: #059669;
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
+  }
+  .input-box input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #0f172a;
+    font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    text-align: right;
+    user-select: text;
+  }
+  .input-box input::placeholder {
+    color: #94a3b8;
+    font-family: -apple-system;
+  }
+  .unit {
+    margin-left: 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #94a3b8;
+    flex: none;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .preset {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    border-radius: 6px;
+    height: 24px;
+    font: 500 11px/1 -apple-system;
+    cursor: pointer;
+    transition: all 100ms;
+  }
+  .preset:hover {
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  .preset.active {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #047857;
+    font-weight: 600;
+  }
+
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    cursor: pointer;
+  }
+  .toggle-row:first-child { padding-top: 2px; }
+  .toggle-row:last-child { padding-bottom: 2px; }
+  .toggle-row + .toggle-row {
+    border-top: 1px solid #eef2f6;
+  }
+  .toggle-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    border: 0;
+    flex: none;
+    cursor: pointer;
+    transition: background-color 120ms;
+    padding: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+    transition: transform 120ms;
+  }
+  .switch[aria-checked="true"] {
+    background: #059669;
+  }
+  .switch[aria-checked="true"]::after {
+    transform: translateX(14px);
+  }
+  .switch:focus-visible {
+    outline: 2px solid rgba(5, 150, 105, 0.45);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reset-btn, .input-box, .preset, .switch, .switch::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="header-title">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>高级设置</h1>
+      </div>
+      <span class="subtitle">仅作用于当前会话</span>
+    </div>
+    <button type="button" class="reset-btn" id="resetBtn">恢复默认</button>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">输出尺寸</h2>
+    <div class="size-row">
+      <div>
+        <div class="field-label">最大宽度</div>
+        <div class="field-sub">留空保持原尺寸，仅缩小不放大</div>
+      </div>
+      <div class="input-box">
+        <input id="maxWidthInput" type="text" inputmode="numeric" maxlength="5" placeholder="原尺寸" aria-label="最大宽度（像素）">
+        <span class="unit">px</span>
+      </div>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" data-width="">原尺寸</button>
+      <button type="button" class="preset" data-width="1080">1080 px</button>
+      <button type="button" class="preset" data-width="1440">1440 px</button>
+      <button type="button" class="preset" data-width="1920">1920 px</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">压缩与扫描</h2>
+    <div class="toggle-list">
+      <div class="toggle-row" data-toggle="pngPalette">
+        <div class="toggle-text">
+          <span class="field-label">PNG 调色板</span>
+          <span class="field-sub">启用 sharp 调色板量化，大幅减小 PNG 体积</span>
+        </div>
+        <button type="button" role="switch" class="switch" id="pngPaletteSwitch" aria-checked="true" aria-label="PNG 调色板"></button>
+      </div>
+      <div class="toggle-row" data-toggle="stripAlpha">
+        <div class="toggle-text">
+          <span class="field-label">移除冗余透明通道</span>
+          <span class="field-sub">自动检测并移除全不透明 PNG/WebP 的无效 Alpha</span>
+        </div>
+        <button type="button" role="switch" class="switch" id="stripAlphaSwitch" aria-checked="true" aria-label="移除冗余透明通道"></button>
+      </div>
+      <div class="toggle-row" data-toggle="recursive">
+        <div class="toggle-text">
+          <span class="field-label">包含子目录</span>
+          <span class="field-sub">保存后若变更此项，会自动重新扫描当前目录</span>
+        </div>
+        <button type="button" role="switch" class="switch" id="recursiveSwitch" aria-checked="false" aria-label="包含子目录"></button>
+      </div>
+    </div>
+  </section>
+
+<script>
+const initial = /*__DATA__*/{ maxWidth: '', pngPalette: true, stripAlpha: true, recursive: false };
+const defaults = { maxWidth: '', pngPalette: true, stripAlpha: true, recursive: false };
+const state = {
+  maxWidth: String(initial.maxWidth ?? ''),
+  pngPalette: Boolean(initial.pngPalette),
+  stripAlpha: Boolean(initial.stripAlpha),
+  recursive: Boolean(initial.recursive),
+};
+
+const maxWidthInput = document.getElementById('maxWidthInput');
+const pngPaletteSwitch = document.getElementById('pngPaletteSwitch');
+const stripAlphaSwitch = document.getElementById('stripAlphaSwitch');
+const recursiveSwitch = document.getElementById('recursiveSwitch');
+const presetButtons = Array.from(document.querySelectorAll('.preset'));
+
+function sanitizeWidth(raw) {
+  const digits = String(raw || '').replace(/[^\d]/g, '').slice(0, 5);
+  return digits === '0' ? '' : digits;
+}
+
+function writeHash() {
+  location.hash = 's=' + encodeURIComponent(JSON.stringify(state));
+}
+
+function render() {
+  if (document.activeElement !== maxWidthInput) {
+    maxWidthInput.value = state.maxWidth;
+  }
+  presetButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.width === state.maxWidth);
+  });
+  pngPaletteSwitch.setAttribute('aria-checked', String(state.pngPalette));
+  stripAlphaSwitch.setAttribute('aria-checked', String(state.stripAlpha));
+  recursiveSwitch.setAttribute('aria-checked', String(state.recursive));
+  // Native Save button reads the WebKit view's current URL.
+  writeHash();
+}
+
+maxWidthInput.addEventListener('input', () => {
+  const cleaned = sanitizeWidth(maxWidthInput.value);
+  if (maxWidthInput.value !== cleaned) maxWidthInput.value = cleaned;
+  state.maxWidth = cleaned;
+  presetButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.width === state.maxWidth);
+  });
+  writeHash();
+});
+
+presetButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.maxWidth = btn.dataset.width || '';
+    maxWidthInput.value = state.maxWidth;
+    render();
+  });
+});
+
+document.querySelectorAll('.toggle-row').forEach((row) => {
+  const key = row.dataset.toggle;
+  row.addEventListener('click', () => {
+    state[key] = !state[key];
+    render();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  Object.assign(state, defaults);
+  maxWidthInput.value = '';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
